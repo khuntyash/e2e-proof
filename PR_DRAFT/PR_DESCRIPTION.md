@@ -1,4 +1,7 @@
-# PR draft for e2e-inc/e2e (not pushed, not opened)
+# PR draft for e2e-inc/e2e
+
+**Sent as [e2e-inc/e2e#2814](https://github.com/e2e-inc/e2e/pull/2814).** The final PR changes only `docs/reference/config.mdx`
+(I dropped the skill copies to keep it small). The notes below are my working draft.
 
 - Branch in my local clone: `docs/windows-command-cmd-shims` (one commit on top of `7cbd02f`)
   (The clone is in a temp folder. If it is gone, re-clone at `7cbd02f` and run `git apply change.diff`.)

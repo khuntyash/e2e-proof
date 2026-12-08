@@ -18,8 +18,8 @@ I wanted to try the e2e runner on the same kind of flow. I did not want to use p
 So I built a new, tiny demo app from scratch that copies the *shape* of the flow, and I tested it with e2e.
 
 While doing this I hit a few real problems on Windows. They are listed below, with the exact error text.
-I also wrote them up as GitHub issue drafts in [ISSUE_DRAFTS.md](ISSUE_DRAFTS.md).
-I also prepared one small docs change in [PR_DRAFT/](PR_DRAFT/).
+I reported the first one as [e2e-inc/e2e#2813](https://github.com/e2e-inc/e2e/issues/2813) and sent a small docs fix:
+[e2e-inc/e2e#2814](https://github.com/e2e-inc/e2e/pull/2814). My notes and drafts are in [ISSUE_DRAFTS.md](ISSUE_DRAFTS.md) and [PR_DRAFT/](PR_DRAFT/).
 
 ## How I made this
 
@@ -166,6 +166,7 @@ Repro config: [repro/windows/](repro/windows/). Output: [proof/windows-repro-out
    Exit code 1, which the CLI docs use for a test or setup failure. A server that cannot start should be
    exit code 3, like `APP_UNREACHABLE` above. No report is written.
    **Workaround I used:** `executable: 'node', args: ['server.mjs']`.
+   Reported: [e2e-inc/e2e#2813](https://github.com/e2e-inc/e2e/issues/2813). Docs PR: [e2e-inc/e2e#2814](https://github.com/e2e-inc/e2e/pull/2814).
 
 2. **Every test failed while the Chromium sandbox was on (the default on Windows).** Most failed with:
    ```
@@ -215,8 +216,8 @@ e2e.config.ts           e2e config: web target, app command, agent model
 tests/                  the e2e tests
 repro/windows/          small config that reproduces the Windows problems above
 proof/                  saved output from the real runs (paths and run ids hidden)
-ISSUE_DRAFTS.md         GitHub issue drafts for e2e-inc/e2e (not filed)
-PR_DRAFT/               a small docs change for e2e-inc/e2e (not pushed)
+ISSUE_DRAFTS.md         my issue notes (Draft 1 is filed as e2e-inc/e2e#2813)
+PR_DRAFT/               my first draft of the docs change (sent as e2e-inc/e2e#2814)
 ```
 
 ## Limits

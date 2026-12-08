@@ -1,6 +1,9 @@
 # GitHub issue drafts for e2e-inc/e2e
 
-These are drafts. **None of them is filed.** I only wrote up problems I reproduced myself.
+I only wrote up problems I reproduced myself.
+
+- **Draft 1 is filed:** [e2e-inc/e2e#2813](https://github.com/e2e-inc/e2e/issues/2813) (shorter text).
+- **Draft 2 is not filed yet.** It needs one more check in a plain terminal first.
 
 Before filing:
 
