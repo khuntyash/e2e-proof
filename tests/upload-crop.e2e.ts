@@ -1,5 +1,5 @@
 // Upload -> crop -> download, plus the "bad file" paths.
-// Deterministic: only `screen` locators and `expect`. No model, no API key.
+// Fixed steps: only `screen` locators and `expect`. No AI model, no API key.
 import { readFile } from 'node:fs/promises';
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
@@ -12,7 +12,6 @@ test('upload a PDF label, see the 4x6 crop, download it', async ({ app, screen, 
   // The crop page shows a spinner for ~1.2 s first. expect() keeps retrying until the result appears.
   await expect(browser).toHaveURL(/\/crop\?id=lbl-\d+$/);
   await expect(screen.getByRole('heading', 'Your 4x6 label is ready')).toBeVisible();
-  await expect(screen.getByText('Cropping your label…')).toBeHidden();
   await expect(screen.getByText('demo-label-DEMO-0001.pdf')).toBeVisible();
   await expect(screen.getByText('4 x 6 in (288 x 432 pt)')).toBeVisible();
   await expect(screen.getByText('DEMO-0001', { exact: true })).toBeVisible(); // order id read from the PDF

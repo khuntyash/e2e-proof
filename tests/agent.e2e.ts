@@ -1,6 +1,6 @@
 // Natural-language tests. They call an LLM, so they need a key.
 // Without AI_GATEWAY_API_KEY they are SKIPPED (this is the pattern from e2e's own examples).
-// The deterministic tests in the other files do not need any key.
+// The fixed-step tests in the other files do not need any key.
 import { test } from '@e2e-dev/web';
 import { expect } from 'e2e';
 
@@ -11,8 +11,8 @@ test('agent buys the Starter pack and pays successfully', { skip }, async ({ app
   await agent.act('buy the {pack} of credits and finish the sandbox payment successfully', {
     params: { pack: 'Starter pack' },
   });
-  // A normal locator check after the agent step. If it passes, e2e records the steps in .e2e/cache
-  // so later runs can replay them without calling the model.
+  // A normal locator check after the agent step. e2e's docs say this lets it save the steps in .e2e/cache,
+  // so later runs can replay them without calling the model. (Not tried: I had no key.)
   await expect(screen.getByRole('status')).toContainText('Payment successful');
   await agent.assert('the page says the payment worked and 50 credits were added');
 });

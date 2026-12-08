@@ -7,25 +7,26 @@
       run <run-id> · targets: web
       model gateway/openai/gpt-6-luna-fast
 
- ✓ target "web" command at http://127.0.0.1:55146/ ready 127ms
+ ✓ target "web" command at http://127.0.0.1:56859/ ready 148ms
    ↓  web  tests/agent.e2e.ts > agent buys the Starter pack and pays successfully [set AI_GATEWAY_API_KEY to run agent tests]
    ↓  web  tests/agent.e2e.ts > agent checks the crop result page [set AI_GATEWAY_API_KEY to run agent tests]
  ↓  web  tests/agent.e2e.ts (2 tests | 2 skipped)
-   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox success -> credits are added 1.36s
-   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox failure -> clear failure message, no credits 791ms
-   ✓  web  tests/upload-crop.e2e.ts > upload a PDF label, see the 4x6 crop, download it 2.77s
-   ✓  web  tests/payments.e2e.ts > a tampered redirect (failed -> success) is rejected 845ms
-   ✓  web  tests/payments.e2e.ts > a made-up signature is rejected 147ms
- ✓  web  tests/payments.e2e.ts (4 tests) 3.14s
-   ✓  web  tests/upload-crop.e2e.ts > upload a PNG photo of a label and see both previews 2.10s
-   ✓  web  tests/upload-crop.e2e.ts > a text file is rejected with a clear error 778ms
-   ✓  web  tests/upload-crop.e2e.ts > a renamed file is still rejected (the server checks the bytes, not the name) 798ms
-   ✓  web  tests/upload-crop.e2e.ts > clicking upload with no file asks for a file 277ms
-   ✓  web  tests/upload-crop.e2e.ts > an unknown label id shows "not found" 154ms
- ✓  web  tests/upload-crop.e2e.ts (6 tests) 6.88s
+   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox success -> credits are added once 1.45s
+   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox failure -> clear failure message, no credits 868ms
+   ✓  web  tests/upload-crop.e2e.ts > upload a PDF label, see the 4x6 crop, download it 2.86s
+   ✓  web  tests/payments.e2e.ts > a tampered redirect (failed -> success) is rejected 925ms
+   ✓  web  tests/payments.e2e.ts > a made-up signature is rejected 458ms
+   ✓  web  tests/payments.e2e.ts > the sandbox gateway gives only one result per order 1.15s
+ ✓  web  tests/payments.e2e.ts (5 tests) 4.85s
+   ✓  web  tests/upload-crop.e2e.ts > upload a PNG photo of a label and see both previews 2.11s
+   ✓  web  tests/upload-crop.e2e.ts > a text file is rejected with a clear error 788ms
+   ✓  web  tests/upload-crop.e2e.ts > a renamed file is still rejected (the server checks the bytes, not the name) 784ms
+   ✓  web  tests/upload-crop.e2e.ts > clicking upload with no file asks for a file 252ms
+   ✓  web  tests/upload-crop.e2e.ts > an unknown label id shows "not found" 155ms
+ ✓  web  tests/upload-crop.e2e.ts (6 tests) 6.95s
 
  Test Files  2 passed | 1 skipped (3)
-      Tests  10 passed | 2 skipped (12)
-   Start at  20:28:16
-   Duration  7.93s (startup 127ms)
+      Tests  11 passed | 2 skipped (13)
+   Start at  20:47:36
+   Duration  8.10s (startup 148ms)
 

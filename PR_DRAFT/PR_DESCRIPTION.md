@@ -1,10 +1,15 @@
 # PR draft for e2e-inc/e2e (not pushed, not opened)
 
 - Branch in my local clone: `docs/windows-command-cmd-shims` (one commit on top of `7cbd02f`)
-- Diff: [change.diff](change.diff) (3 files, 12 lines added)
-- Type: `docs:`. CONTRIBUTING.md asks for a linked issue only for fix/chore/test/perf/ci/build/revert PRs,
-  so a docs PR can go without one. It is still better to open issue Draft 1 from `../ISSUE_DRAFTS.md` first
-  and link it, because the maintainers may prefer a code fix.
+  (The clone is in a temp folder. If it is gone, re-clone at `7cbd02f` and run `git apply change.diff`.)
+- Diff: [change.diff](change.diff) (3 files, 14 lines added)
+- Type: `docs:`. CONTRIBUTING.md does not need a linked issue for docs PRs.
+  Still, open issue Draft 1 (in `../ISSUE_DRAFTS.md`) first and link it. The maintainers may prefer a code fix.
+- The clone also has an uncommitted change to `pnpm-lock.yaml` (from a `pnpm install` that did not finish).
+  It is not part of the commit or of change.diff. Before opening the PR, run `git checkout pnpm-lock.yaml` in the clone.
+- Changeset question: CONTRIBUTING.md says docs changes need none. But the `e2e` npm package also ships `skills/`
+  (`packages/e2e/package.json` "files"). So ask in the PR if the skill change needs a `patch` changeset,
+  or drop the skill change and keep the PR docs-only.
 - Before opening: rewrite the text below in your own words. CONTRIBUTING.md says to write the description
   yourself and keep it short (at most 180 words outside code and folds).
 
@@ -14,31 +19,22 @@
 
 ## Why
 
-On native Windows, `app.command` with `executable: 'npm'` (the pattern from the quickstart and `e2e init`)
-fails with `spawn npm ENOENT`, and `'npm.cmd'` fails with `spawn EINVAL`. The reference says the executable is
-"never shell-interpreted", but not what that means on Windows, so the error is hard to understand.
+On native Windows, `executable: 'npm'` (the quickstart and `e2e init` pattern) fails with `spawn npm ENOENT`,
+and `'npm.cmd'` with `spawn EINVAL`. The reference says "never shell-interpreted" but not what that means on Windows.
 
 ## What
 
-- `docs/reference/config.mdx` (`command`): a short note under the "never shell-interpreted" bullet: `npm`,
-  `npx` and `pnpm` are usually `.cmd` scripts on Windows, the two errors you get, and the workaround
-  (`executable: 'node'` with the server script, or WSL).
-- The same note in `skills/e2e/references/setup.md`, so coding agents do not write `executable: 'pnpm'` on Windows.
-  `plugins/e2e/` is regenerated with `node scripts/sync-plugin.ts`.
+- `docs/reference/config.mdx`: a note under that bullet: `npm`, `npx` and `pnpm` are `.cmd` scripts on Windows,
+  the two errors, and the workaround (`executable: 'node'`, or WSL).
+- The same, shorter, in `skills/e2e/references/setup.md` (plugin copy synced with `scripts/sync-plugin.ts`).
 
 ## Issue
 
-Related: #<issue from Draft 1>. Docs-only; a code fix (map the sync `EINVAL` throw to `APP_UNREACHABLE`
-with a hint) can follow there.
+Related: #<issue from Draft 1>. A code fix (map the `EINVAL` throw to `APP_UNREACHABLE`) can follow there.
 
 ## Verified
 
-Ran it locally: yes (the docs checks that run without `pnpm install`).
-
-- Reproduced both errors and the workaround with e2e 0.26.1 on Windows 10, Node 24.18.0.
-- `check-docs-translations`, `check-docs-examples`, `check-docs-package-managers`, `check-docs-logos`,
-  `sync-plugin --check`, `sync-mcp-server --check`, `git diff --check`: all pass.
-- Not run: `check-docs-mdx`, `check-docs-anchors`, `check-docs-versions` (need `pnpm install`; pnpm was broken on my machine).
+Reproduced both errors and the workaround on Windows 10, Node 24.18.0, e2e 0.26.1. The docs checks that run without `pnpm install` pass (list in the fold).
 
 <details>
 <summary>Commands and output</summary>
@@ -61,13 +57,14 @@ $ cd docs && node ../scripts/check-docs-package-managers.ts  # exit 0
 $ cd docs && node ../scripts/check-docs-logos.ts          # exit 0
 $ node scripts/sync-plugin.ts --check                     # e2e plugin: checked 26 generated files
 $ node scripts/sync-mcp-server.ts --check                 # MCP server entry: checked io.github.e2e-inc/e2e@0.26.1
+$ git diff --check                                       # exit 0
 ```
+
+Not run: `check-docs-mdx`, `check-docs-anchors`, `check-docs-versions`. They need `pnpm install`, which did not finish on my machine.
 
 </details>
 
 ## Checklist
 
-- [ ] Changeset: CONTRIBUTING.md says docs changes need none. The `e2e` npm package also ships `skills/`
-      (`packages/e2e/package.json` "files"), so ask in the PR whether the skill line needs a `patch`
-      changeset, or drop the skill change and keep the PR docs-only.
-- [x] Docs updated: `docs/reference/config.mdx` and `skills/e2e/`.
+- [ ] Changeset: none for docs. Does the skill change need a `patch` changeset?
+- [x] Docs updated.

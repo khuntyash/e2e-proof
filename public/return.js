@@ -18,8 +18,12 @@ document.getElementById('checking').hidden = true;
 
 if (!res.ok) {
   error.textContent = data.error ?? 'Could not check the payment.';
-} else if (data.status === 'success') {
+} else if (data.status === 'success' && data.added > 0) {
   ok.textContent = `Payment successful. ${data.added} credits added for order ${data.orderId}.`;
+  ok.hidden = false;
+} else if (data.status === 'success') {
+  // A reload of the same link: the credits for this order were added before, so nothing is added now.
+  ok.textContent = `Payment successful. The credits for order ${data.orderId} were already added.`;
   ok.hidden = false;
 } else {
   error.textContent = `Payment failed for order ${data.orderId}. No credits were added.`;

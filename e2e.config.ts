@@ -7,15 +7,15 @@ export default {
   // so `npm run test:e2e` sets E2E_TELEMETRY_DISABLED=1 instead (see scripts/e2e.mjs).
 
   // Only used by the two agent tests. They are skipped unless AI_GATEWAY_API_KEY is set,
-  // so the deterministic tests run with no model and no key.
+  // so the fixed-step tests run with no model and no key.
   agents: { default: { model: gateway('openai/gpt-6-luna-fast') } },
 
   targets: [
     {
       engine: web({
-        // On my Windows 10 machine every test crashed with
-        // "ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed"
-        // while the Chromium sandbox was on. See ISSUE_DRAFTS.md. Keep the sandbox on elsewhere.
+        // On my Windows 10 machine (inside Claude Code's shell) every test failed while the
+        // Chromium sandbox was on, most with "browserContext.newPage: Target crashed".
+        // See ISSUE_DRAFTS.md. Keep the sandbox on elsewhere.
         chromiumSandbox: process.platform !== 'win32',
       }),
       app: {

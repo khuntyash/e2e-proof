@@ -7,6 +7,7 @@
 //   REPRO_EXE=node     node node_modules/e2e/dist/cli/bin.js run --config repro/windows/e2e.config.ts   # passes
 //   REPRO_SANDBOX=on   node node_modules/e2e/dist/cli/bin.js run --config repro/windows/e2e.config.ts   # Target crashed (on my machine)
 // In PowerShell: $env:REPRO_EXE='npm'; node node_modules/e2e/dist/cli/bin.js run --config repro/windows/e2e.config.ts
+// (This sets REPRO_EXE for the whole PowerShell window. Afterwards run: Remove-Item Env:REPRO_EXE)
 import type { E2EConfig } from 'e2e';
 import { web } from '@e2e-dev/web';
 

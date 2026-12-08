@@ -25,8 +25,8 @@ On native Windows, an `app.command` that uses `executable: 'npm'` never starts. 
 `docs/quickstart.mdx`, `docs/web.mdx`, the web examples, and the config that `e2e init` writes
 (`packages/e2e/src/cli/init/scaffold.ts`).
 
-`executable: 'npm.cmd'` also fails, and its error is not mapped to `APP_UNREACHABLE`: it shows as a generic
-test error, the run exits 1 (the code for "a test failed"), and no report is written.
+`executable: 'npm.cmd'` also fails, and its error is not mapped to `APP_UNREACHABLE`. It shows as a generic
+test error, the run exits 1 (the CLI docs use 1 for a test or setup failure), and no report is written.
 
 ### Steps
 
@@ -50,7 +50,7 @@ app: {
 
 ### Expected
 
-The server starts, like it does on macOS and Linux. Or, if this is not supported on native Windows, a clear
+The server starts. (I only tested Windows. I expect it works on macOS and Linux, where `npm` is not a `.cmd` file.) Or, if native Windows is not supported, a clear
 `APP_UNREACHABLE` message that says why (`npm` is a `.cmd` script there) and what to do (use `node`, or WSL).
 
 ### Actual
@@ -73,11 +73,9 @@ spawn EINVAL
 
 ### Notes
 
-- `packages/core/src/run/managed-process.ts` calls `spawn(this.command.executable, args, { ... })` with no shell,
-  inside `try { ... } finally { ... }`. On Windows, `npm` resolves to `npm.cmd`, which `spawn` does not find
-  without a shell (async `error` event -> `ENOENT`, handled). For `npm.cmd`, recent Node.js versions throw
-  `EINVAL` synchronously (they refuse `.cmd`/`.bat` without `shell: true`), and that throw is not caught there,
-  so it is not turned into `APP_UNREACHABLE`.
+- `packages/core/src/run/managed-process.ts` (line 252) calls `spawn()` with no shell, inside `try { ... } finally { ... }`.
+- For `npm`: Windows has only `npm.cmd`, so `spawn` cannot find `npm`. It sends an `error` event (`ENOENT`), and e2e turns that into `APP_UNREACHABLE`. Good.
+- For `npm.cmd`: Node.js does not allow `.cmd` files without `shell: true`, so `spawn` throws `EINVAL` right away. Nothing catches that throw, so it is not turned into `APP_UNREACHABLE`.
 - `docs/reference/config.mdx` says the executable is "resolved with PATH and never shell-interpreted", which is
   the reason, but the docs do not say what that means on Windows. The quickstart says "On Windows, run inside WSL".
 - Possible fixes, smallest first: (a) catch the sync throw and map it to `APP_UNREACHABLE` with a Windows hint;
@@ -90,10 +88,10 @@ spawn EINVAL
 
 **Labels (suggested):** bug, windows, web
 
-> **Check before filing:** I saw this only when the commands ran inside Claude Code's shell (a normal,
-> non-admin, medium-integrity user process, started from `claude.exe`). That parent process might limit
-> Chromium's sandbox. Run the `REPRO_SANDBOX=on` command once in a plain PowerShell or Windows Terminal window.
-> If it passes there, do not file this issue.
+> **Check before filing:** I only saw this when Claude Code ran the commands (a normal user process, not admin).
+> That parent process might stop Chromium's sandbox from working. Run the `REPRO_SANDBOX=on` command once in a
+> plain PowerShell or Windows Terminal window. If it passes there, do not file this issue.
+> (Both Git Bash and PowerShell runs were started by Claude Code.)
 
 ### What happens
 
@@ -134,8 +132,8 @@ e2e run can start here, with 1 warning
 
 ### Notes
 
-- The hint lives in `packages/web/src/browser-connection.ts` (around line 134). It only fires when the launch
-  error contains `Chromium sandboxing failed!`, which is Linux text. On Windows the browser launches and the
-  renderer crashes later, at `newPage`, so the hint never shows.
+- The hint is in `packages/web/src/browser-connection.ts` (line 134). It only shows when the launch error contains `Chromium sandboxing failed!`. That is Linux text.
+- On Windows the browser starts, and then the page crashes at `newPage`. So the hint never shows. Chromium's own log also says "The GPU process has crashed" several times.
+- With the sandbox on, my full suite had 10 of 10 tests fail. 8 failed with `Target crashed`.
 - Idea: when `newPage` fails with `Target crashed` and the sandbox is on, add the same hint. Or let
   `e2e doctor` open one page, so it can catch this.

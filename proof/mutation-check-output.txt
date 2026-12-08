@@ -1,0 +1,258 @@
+Mutation checks: can the payment tests fail?
+Date: 8 Dec 2026. Windows 10 Pro 19045, Node 24.18.0, e2e 0.26.1. No API key set.
+Each run used a copy of this project. I changed ONE thing in server.mjs, ran the payment tests, then put server.mjs back.
+Every change below made at least one test fail (exit code 1). With the real server.mjs all tests pass (see run-output.txt).
+Edits to the raw output: colours removed, the folder path replaced with <project-copy>, the run id replaced with <run-id>.
+
+==============================================================================
+Mutation 1: signatureIsValid() always returns true (signature check turned off)
+server.mjs change:
+-  if (typeof sig !== 'string' || !/^[0-9a-f]{64}$/.test(sig)) return false;
++  return true; // MUTATION: signature check turned off
+Command: node scripts/e2e.mjs run tests/payments.e2e.ts
+Exit code: 1
+------------------------------------------------------------------------------
+RUN  e2e v0.26.1 <project-copy>
+      run <run-id> · targets: web
+      model gateway/openai/gpt-6-luna-fast
+
+ ✓ target "web" command at http://127.0.0.1:56281/ ready 125ms
+   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox success -> credits are added once 1.60s
+   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox failure -> clear failure message, no credits 878ms
+   ×  web  tests/payments.e2e.ts > a tampered redirect (failed -> success) is rejected 5.99s
+     → expect.toHaveText failed
+   ×  web  tests/payments.e2e.ts > a made-up signature is rejected 5.52s
+     → expect.toHaveText failed
+   ✓  web  tests/payments.e2e.ts > the sandbox gateway gives only one result per order 1.17s
+ ❯  web  tests/payments.e2e.ts (5 tests | 2 failed) 15.15s
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   web  tests/payments.e2e.ts > a tampered redirect (failed -> success) is rejected
+ASSERTION_FAILED: expect.toHaveText failed
+locator: getByRole("alert")
+expected: text "This payment link is not valid. No credits were added."
+observed: text "Payment failed for order DEMO-0003. No credits were added." (match count 1)
+ ❯ at http://127.0.0.1:56281/pricing/return?order=DEMO-0003&status=success&sig=a61a636c21f6cbf2be16940756149dcb05f2aede7f9f2d49e91d235d6602fdf1
+ ❯ trace .e2e/results/payments-a-tampered-redirect-failed-f50aa9b7aca303a6/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL   web  tests/payments.e2e.ts > a made-up signature is rejected
+ASSERTION_FAILED: expect.toHaveText failed
+locator: getByRole("alert")
+expected: text "This payment link is not valid. No credits were added."
+observed: text "" (match count 1)
+ ❯ at http://127.0.0.1:56281/pricing/return?order=DEMO-0004&status=success&sig=0000000000000000000000000000000000000000000000000000000000000000
+ ❯ trace .e2e/results/payments-a-made-up-signature-is-rejected-4fd5a32bff1c5848/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 0 passed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  20:42:29
+   Duration  16.31s (startup 125ms)
+     Traces  .e2e/results/ (2 pages, trace.md in each test's directory)
+
+     Failed  ×  web  tests/payments.e2e.ts:70 > a tampered redirect (failed -> success) is rejected
+               ASSERTION_FAILED: expect.toHaveText failed
+               trace .e2e/results/payments-a-tampered-redirect-failed-f50aa9b7aca303a6/trace.md
+             ×  web  tests/payments.e2e.ts:88 > a made-up signature is rejected
+               ASSERTION_FAILED: expect.toHaveText failed
+               trace .e2e/results/payments-a-made-up-signature-is-rejected-4fd5a32bff1c5848/trace.md
+
+==============================================================================
+Mutation 2: same change, only the made-up signature test, on a new server (no earlier tests made orders)
+server.mjs change:
+(same as mutation 1)
+Command: node scripts/e2e.mjs run tests/payments.e2e.ts --grep "made-up"
+Exit code: 1
+------------------------------------------------------------------------------
+RUN  e2e v0.26.1 <project-copy>
+      run <run-id> · targets: web
+      model gateway/openai/gpt-6-luna-fast
+
+ ✓ target "web" command at http://127.0.0.1:56457/ ready 137ms
+   ×  web  tests/payments.e2e.ts > a made-up signature is rejected 5.91s
+     → expect.toHaveText failed
+ ❯  web  tests/payments.e2e.ts (1 test | 1 failed) 5.91s
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   web  tests/payments.e2e.ts > a made-up signature is rejected
+ASSERTION_FAILED: expect.toHaveText failed
+locator: getByRole("alert")
+expected: text "This payment link is not valid. No credits were added."
+observed: text "" (match count 1)
+ ❯ at http://127.0.0.1:56457/pricing/return?order=DEMO-0001&status=success&sig=0000000000000000000000000000000000000000000000000000000000000000
+ ❯ trace .e2e/results/payments-a-made-up-signature-is-rejected-4fd5a32bff1c5848/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 0 passed (1)
+      Tests  1 failed | 0 passed (1)
+   Start at  20:43:42
+   Duration  7.06s (startup 137ms)
+     Traces  .e2e/results/ (1 page, trace.md in each test's directory)
+
+     Failed  ×  web  tests/payments.e2e.ts:88 > a made-up signature is rejected
+               ASSERTION_FAILED: expect.toHaveText failed
+               trace .e2e/results/payments-a-made-up-signature-is-rejected-4fd5a32bff1c5848/trace.md
+
+==============================================================================
+Mutation 3: credits are added for failed payments too
+server.mjs change:
+-    if (order.status === 'success' && !order.credited) {
++    if (!order.credited) { // MUTATION: credits failed payments too
+Command: node scripts/e2e.mjs run tests/payments.e2e.ts
+Exit code: 1
+------------------------------------------------------------------------------
+RUN  e2e v0.26.1 <project-copy>
+      run <run-id> · targets: web
+      model gateway/openai/gpt-6-luna-fast
+
+ ✓ target "web" command at http://127.0.0.1:56296/ ready 130ms
+   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox success -> credits are added once 1.44s
+   ×  web  tests/payments.e2e.ts > buy credits -> sandbox failure -> clear failure message, no credits 6.43s
+     → expect.poll(...).toBe(...) timed out after 5000 ms
+   ×  web  tests/payments.e2e.ts > a tampered redirect (failed -> success) is rejected 6.03s
+     → expect.poll(...).toBe(...) timed out after 5000 ms
+   ✓  web  tests/payments.e2e.ts > a made-up signature is rejected 507ms
+   ×  web  tests/payments.e2e.ts > the sandbox gateway gives only one result per order 1.27s
+     → expected 200 to be 150
+ ❯  web  tests/payments.e2e.ts (5 tests | 3 failed) 15.68s
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   web  tests/payments.e2e.ts > buy credits -> sandbox failure -> clear failure message, no credits
+ASSERTION_FAILED: expect.poll(...).toBe(...) timed out after 5000 ms
+last: expected 100 to be 50
+ ❯ at http://127.0.0.1:56296/pricing/return?order=DEMO-0002&status=failed&sig=cc93b9aead3f24dfd76e42cc54738b2e9e42bbc58be113d46f9179c95733ec10
+ ❯ trace .e2e/results/payments-buy-credits-sandbox-failure-ad1e8fbb89c68c9b/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL   web  tests/payments.e2e.ts > a tampered redirect (failed -> success) is rejected
+ASSERTION_FAILED: expect.poll(...).toBe(...) timed out after 5000 ms
+last: expected 150 to be 100
+ ❯ at http://127.0.0.1:56296/pricing/return?order=DEMO-0003&status=success&sig=a61a636c21f6cbf2be16940756149dcb05f2aede7f9f2d49e91d235d6602fdf1
+ ❯ app 1 warning logged
+ ❯ trace .e2e/results/payments-a-tampered-redirect-failed-f50aa9b7aca303a6/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL   web  tests/payments.e2e.ts > the sandbox gateway gives only one result per order
+ASSERTION_FAILED: expected 200 to be 150
+ ❯ at http://127.0.0.1:56296/pricing
+ ❯ app 1 warning logged
+ ❯ trace .e2e/results/payments-the-sandbox-gateway-gives-only-5719d1d8c57d5d14/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 0 passed (1)
+      Tests  3 failed | 2 passed (5)
+   Start at  20:42:47
+   Duration  16.96s (startup 130ms)
+     Traces  .e2e/results/ (3 pages, trace.md in each test's directory)
+
+     Failed  ×  web  tests/payments.e2e.ts:56 > buy credits -> sandbox failure -> clear failure message, no credits
+               ASSERTION_FAILED: expect.poll(...).toBe(...) timed out after 5000 ms
+               trace .e2e/results/payments-buy-credits-sandbox-failure-ad1e8fbb89c68c9b/trace.md
+             ×  web  tests/payments.e2e.ts:70 > a tampered redirect (failed -> success) is rejected
+               ASSERTION_FAILED: expect.poll(...).toBe(...) timed out after 5000 ms
+               trace .e2e/results/payments-a-tampered-redirect-failed-f50aa9b7aca303a6/trace.md
+             ×  web  tests/payments.e2e.ts:100 > the sandbox gateway gives only one result per order
+               ASSERTION_FAILED: expected 200 to be 150
+               trace .e2e/results/payments-the-sandbox-gateway-gives-only-5719d1d8c57d5d14/trace.md
+
+==============================================================================
+Mutation 4: credits are added again on every reload of the success link
+server.mjs change:
+-    if (order.status === 'success' && !order.credited) {
++    if (order.status === 'success') { // MUTATION: credits on every reload
+Command: node scripts/e2e.mjs run tests/payments.e2e.ts
+Exit code: 1
+------------------------------------------------------------------------------
+RUN  e2e v0.26.1 <project-copy>
+      run <run-id> · targets: web
+      model gateway/openai/gpt-6-luna-fast
+
+ ✓ target "web" command at http://127.0.0.1:56329/ ready 127ms
+   ×  web  tests/payments.e2e.ts > buy credits -> sandbox success -> credits are added once 6.41s
+     → expect.toHaveText failed
+   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox failure -> clear failure message, no credits 917ms
+   ✓  web  tests/payments.e2e.ts > a tampered redirect (failed -> success) is rejected 973ms
+   ✓  web  tests/payments.e2e.ts > a made-up signature is rejected 502ms
+   ✓  web  tests/payments.e2e.ts > the sandbox gateway gives only one result per order 1.13s
+ ❯  web  tests/payments.e2e.ts (5 tests | 1 failed) 9.93s
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   web  tests/payments.e2e.ts > buy credits -> sandbox success -> credits are added once
+ASSERTION_FAILED: expect.toHaveText failed
+locator: getByRole("status")
+expected: text /^Payment successful\. The credits for order DEMO-\d{4} were already added\.$/
+observed: text "Payment successful. 50 credits added for order DEMO-0001." (match count 1)
+ ❯ at http://127.0.0.1:56329/pricing/return?order=DEMO-0001&status=success&sig=db90bc85dbfe2d2bd01a2b1926dd59001d03f2836cf6994268545c463c8f1db0
+ ❯ trace .e2e/results/payments-buy-credits-sandbox-success-70e80c5f1f8e1071/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 0 passed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  20:43:06
+   Duration  11.01s (startup 127ms)
+     Traces  .e2e/results/ (1 page, trace.md in each test's directory)
+
+     Failed  ×  web  tests/payments.e2e.ts:40 > buy credits -> sandbox success -> credits are added once
+               ASSERTION_FAILED: expect.toHaveText failed
+               trace .e2e/results/payments-buy-credits-sandbox-success-70e80c5f1f8e1071/trace.md
+
+==============================================================================
+Mutation 5: the fake gateway signs a new result for an order that already has one
+server.mjs change:
+-    if (order.gatewayOutcome !== null) {
++    if (false) { // MUTATION: gateway signs any number of results
+Command: node scripts/e2e.mjs run tests/payments.e2e.ts
+Exit code: 1
+------------------------------------------------------------------------------
+RUN  e2e v0.26.1 <project-copy>
+      run <run-id> · targets: web
+      model gateway/openai/gpt-6-luna-fast
+
+ ✓ target "web" command at http://127.0.0.1:56429/ ready 136ms
+   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox success -> credits are added once 1.49s
+   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox failure -> clear failure message, no credits 884ms
+   ✓  web  tests/payments.e2e.ts > a tampered redirect (failed -> success) is rejected 969ms
+   ✓  web  tests/payments.e2e.ts > a made-up signature is rejected 479ms
+   ×  web  tests/payments.e2e.ts > the sandbox gateway gives only one result per order 6.50s
+     → expect.toBeVisible failed
+ ❯  web  tests/payments.e2e.ts (5 tests | 1 failed) 10.33s
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   web  tests/payments.e2e.ts > the sandbox gateway gives only one result per order
+ASSERTION_FAILED: expect.toBeVisible failed
+locator: getByText("This order is already closed. Start a new order.")
+expected: visible
+observed: no node (match count 0)
+ ❯ at http://127.0.0.1:56429/pricing/return?order=DEMO-0005&status=success&sig=66ce82cc96d63c117abaa0e3abbb405753b8ff1a7f3b59795612f12b9faf27af
+ ❯ trace .e2e/results/payments-the-sandbox-gateway-gives-only-5719d1d8c57d5d14/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 0 passed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  20:43:19
+   Duration  11.53s (startup 136ms)
+     Traces  .e2e/results/ (1 page, trace.md in each test's directory)
+
+     Failed  ×  web  tests/payments.e2e.ts:100 > the sandbox gateway gives only one result per order
+               ASSERTION_FAILED: expect.toBeVisible failed
+               trace .e2e/results/payments-the-sandbox-gateway-gives-only-5719d1d8c57d5d14/trace.md
+

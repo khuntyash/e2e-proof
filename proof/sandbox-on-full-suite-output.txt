@@ -1,0 +1,155 @@
+Full suite with the Chromium sandbox ON (the Windows default), 8 Dec 2026.
+This ran the suite as it was at commit e5f390f (10 fixed-step tests + 2 agent tests), in a copy of the project
+with `chromiumSandbox: true` forced in e2e.config.ts. Claude Code started the command (Git Bash). No API key set.
+Result: 10 failed, 0 passed, 2 skipped. 8 tests: "Target crashed". 1 test: "Target page, context or browser
+has been closed". 1 test: timed out after 120 s. Chromium's own log says "The GPU process has crashed" 6 times.
+Edits to the raw output: colours removed, folder paths replaced with <project-copy>, <user-cache> and <temp-profile>, run id replaced.
+------------------------------------------------------------------------------
+﻿
+ RUN  e2e v0.26.1 <project-copy>
+      run <run-id> · targets: web
+      model gateway/openai/gpt-6-luna-fast
+
+ ✓ target "web" command at http://127.0.0.1:55668/ ready 126ms
+   ↓ |web| tests/agent.e2e.ts > agent buys the Starter pack and pays successfully [set AI_GATEWAY_API_KEY to run agent tests]
+   ↓ |web| tests/agent.e2e.ts > agent checks the crop result page [set AI_GATEWAY_API_KEY to run agent tests]
+ ↓ |web| tests/agent.e2e.ts (2 tests | 2 skipped)
+   × |web| tests/upload-crop.e2e.ts > upload a PDF label, see the 4x6 crop, download it 531ms
+     → navigation failed: browserContext.newPage: Target crashed 
+   × |web| tests/payments.e2e.ts > buy credits -> sandbox success -> credits are added 592ms
+     → navigation failed: browserContext.newPage: Target crashed 
+   × |web| tests/upload-crop.e2e.ts > upload a PNG photo of a label and see both previews 72ms
+     → navigation failed: browserContext.newPage: Target crashed 
+   × |web| tests/payments.e2e.ts > buy credits -> sandbox failure -> clear failure message, no credits 53ms
+     → navigation failed: browserContext.newPage: Target page, context or brows…
+   × |web| tests/payments.e2e.ts > a tampered redirect (failed -> success) is rejected 156ms
+     → navigation failed: browserContext.newPage: Target crashed 
+   × |web| tests/payments.e2e.ts > a made-up signature is rejected 49ms
+     → navigation failed: browserContext.newPage: Target crashed 
+ ❯ |web| tests/payments.e2e.ts (4 tests | 4 failed) 850ms
+   × |web| tests/upload-crop.e2e.ts > a text file is rejected with a clear error (timed-out) 120.03s
+     → test timed out after 120000 ms in phase body
+   × |web| tests/upload-crop.e2e.ts > a renamed file is still rejected (the server checks the bytes, not the name) 123ms
+     → navigation failed: browserContext.newPage: Target crashed 
+   × |web| tests/upload-crop.e2e.ts > clicking upload with no file asks for a file 41ms
+     → navigation failed: browserContext.newPage: Target crashed 
+   × |web| tests/upload-crop.e2e.ts > an unknown label id shows "not found" 37ms
+     → navigation failed: browserContext.newPage: Target crashed 
+ ❯ |web| tests/upload-crop.e2e.ts (6 tests | 6 failed) 120.84s
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |web| tests/upload-crop.e2e.ts > upload a PDF label, see the 4x6 crop, download it
+ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+ ❯ trace .e2e/results/upload-crop-upload-a-pdf-label-see-the-4x6-051dfe5ac6ec1cc7/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  |web| tests/payments.e2e.ts > buy credits -> sandbox success -> credits are added
+ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+ ❯ trace .e2e/results/payments-buy-credits-sandbox-success-1b20dc092ab06430/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  |web| tests/upload-crop.e2e.ts > upload a PNG photo of a label and see both previews
+ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+ ❯ trace .e2e/results/upload-crop-upload-a-png-photo-of-a-label-f5a295ca75becde4/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  |web| tests/payments.e2e.ts > buy credits -> sandbox failure -> clear failure message, no credits
+ENGINE_FAILURE: navigation failed: browserContext.newPage: Target page, context or browser has been closed
+Browser logs:
+
+<launching> <user-cache>\ms-playwright\chromium_headless_shell-1255\chrome-headless-shell-win64\chrome-headless-shell.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --user-data-dir=<temp-profile> --remote-debugging-pipe --no-startup-window
+<launched> pid=9768
+[pid=9768][err] [1208/203535.707:ERROR:content\browser\gpu\gpu_process_host.cc:1034] GPU process exited unexpectedly: exit_code=-2147483645
+[pid=9768][err] [1208/203535.707:WARNING:content\browser\gpu\gpu_process_host.cc:1493] The GPU process has crashed 1 time(s)
+[pid=9768][err] [1208/203535.779:ERROR:content\browser\gpu\gpu_process_host.cc:1034] GPU process exited unexpectedly: exit_code=-2147483645
+[pid=9768][err] [1208/203535.779:WARNING:content\browser\gpu\gpu_process_host.cc:1493] The GPU process has crashed 2 time(s)
+[pid=9768][err] [1208/203535.812:ERROR:content\browser\gpu\gpu_process_host.cc:1034] GPU process exited unexpectedly: exit_code=-2147483645
+[pid=9768][err] [1208/203535.812:WARNING:content\browser\gpu\gpu_process_host.cc:1493] The GPU process has crashed 3 time(s)
+[pid=9768][err] [1208/203535.829:ERROR:content\browser\gpu\gpu_process_host.cc:1034] GPU process exited unexpectedly: exit_code=-2147483645
+[pid=9768][err] [1208/203535.829:WARNING:content\browser\gpu\gpu_process_host.cc:1493] The GPU process has crashed 4 time(s)
+[pid=9768][err] [1208/203535.872:ERROR:content\browser\gpu\gpu_process_host.cc:1034] GPU process exited unexpectedly: exit_code=-2147483645
+[pid=9768][err] [1208/203535.873:WARNING:content\browser\gpu\gpu_process_host.cc:1493] The GPU process has crashed 5 time(s)
+[pid=9768][err] [1208/203535.896:ERROR:content\browser\gpu\gpu_process_host.cc:1034] GPU process exited unexpectedly: exit_code=-2147483645
+[pid=9768][err] [1208/203535.896:WARNING:content\browser\gpu\gpu_process_host.cc:1493] The GPU process has crashed 6 time(s)
+[pid=9768][err] [1208/203535.896:FATAL:content\browser\gpu\gpu_data_manager_impl_private.cc:387] GPU process isn't usable. Goodbye.
+ ❯ trace .e2e/results/payments-buy-credits-sandbox-failure-ad1e8fbb89c68c9b/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  |web| tests/payments.e2e.ts > a tampered redirect (failed -> success) is rejected
+ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+ ❯ trace .e2e/results/payments-a-tampered-redirect-failed-f50aa9b7aca303a6/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  |web| tests/payments.e2e.ts > a made-up signature is rejected
+ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+ ❯ trace .e2e/results/payments-a-made-up-signature-is-rejected-4fd5a32bff1c5848/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  |web| tests/upload-crop.e2e.ts > a text file is rejected with a clear error
+TEST_TIMEOUT: test timed out after 120000 ms in phase body
+ ❯ trace .e2e/results/upload-crop-a-text-file-is-rejected-with-a-b4a06694858017bd/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  |web| tests/upload-crop.e2e.ts > a renamed file is still rejected (the server checks the bytes, not the name)
+ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+ ❯ trace .e2e/results/upload-crop-a-renamed-file-is-still-rejected-4d90d35bc6bd1f1e/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  |web| tests/upload-crop.e2e.ts > clicking upload with no file asks for a file
+ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+ ❯ trace .e2e/results/upload-crop-clicking-upload-with-no-file-c7fc2e9f4135b9d1/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  |web| tests/upload-crop.e2e.ts > an unknown label id shows "not found"
+ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+ ❯ trace .e2e/results/upload-crop-an-unknown-label-id-shows-not-3061b791583a57f6/trace.md
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  2 failed | 0 passed | 1 skipped (3)
+      Tests  10 failed | 0 passed | 2 skipped (12)
+   Start at  20:35:34
+   Duration  121.89s (2m 2s, startup 126ms)
+     Traces  .e2e/results/ (10 pages, trace.md in each test's directory)
+
+     Failed  × |web| tests/upload-crop.e2e.ts:7 > upload a PDF label, see the 4x6 crop, download it
+               ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+               trace .e2e/results/upload-crop-upload-a-pdf-label-see-the-4x6-051dfe5ac6ec1cc7/trace.md
+             × |web| tests/payments.e2e.ts:27 > buy credits -> sandbox success -> credits are added
+               ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+               trace .e2e/results/payments-buy-credits-sandbox-success-1b20dc092ab06430/trace.md
+             × |web| tests/upload-crop.e2e.ts:29 > upload a PNG photo of a label and see both previews
+               ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+               trace .e2e/results/upload-crop-upload-a-png-photo-of-a-label-f5a295ca75becde4/trace.md
+             × |web| tests/payments.e2e.ts:39 > buy credits -> sandbox failure -> clear failure message, no credits
+               ENGINE_FAILURE: navigation failed: browserContext.newPage: Target page, context or browser has been closed
+               trace .e2e/results/payments-buy-credits-sandbox-failure-ad1e8fbb89c68c9b/trace.md
+             × |web| tests/payments.e2e.ts:48 > a tampered redirect (failed -> success) is rejected
+               ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+               trace .e2e/results/payments-a-tampered-redirect-failed-f50aa9b7aca303a6/trace.md
+             × |web| tests/payments.e2e.ts:63 > a made-up signature is rejected
+               ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+               trace .e2e/results/payments-a-made-up-signature-is-rejected-4fd5a32bff1c5848/trace.md
+             × |web| tests/upload-crop.e2e.ts:40 > a text file is rejected with a clear error
+               TEST_TIMEOUT: test timed out after 120000 ms in phase body
+               trace .e2e/results/upload-crop-a-text-file-is-rejected-with-a-b4a06694858017bd/trace.md
+             × |web| tests/upload-crop.e2e.ts:50 > a renamed file is still rejected (the server checks the bytes, not the name)
+               ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+               trace .e2e/results/upload-crop-a-renamed-file-is-still-rejected-4d90d35bc6bd1f1e/trace.md
+             × |web| tests/upload-crop.e2e.ts:62 > clicking upload with no file asks for a file
+               ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+               trace .e2e/results/upload-crop-clicking-upload-with-no-file-c7fc2e9f4135b9d1/trace.md
+             × |web| tests/upload-crop.e2e.ts:68 > an unknown label id shows "not found"
+               ENGINE_FAILURE: navigation failed: browserContext.newPage: Target crashed 
+               trace .e2e/results/upload-crop-an-unknown-label-id-shows-not-3061b791583a57f6/trace.md

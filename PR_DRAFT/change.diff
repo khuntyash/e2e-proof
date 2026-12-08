@@ -16,30 +16,32 @@ index 0b1efff..5d93bfb 100644
    port of `url`.
  - `cwd` resolves from the project root.
 diff --git a/plugins/e2e/skills/e2e/references/setup.md b/plugins/e2e/skills/e2e/references/setup.md
-index 2fa06de..8c7b995 100644
+index 2fa06de..5cfb268 100644
 --- a/plugins/e2e/skills/e2e/references/setup.md
 +++ b/plugins/e2e/skills/e2e/references/setup.md
-@@ -213,6 +213,9 @@ app: {
+@@ -213,6 +213,10 @@ app: {
    through `env`, or name host variables in `inheritEnv` (`['DATABASE_URL',
    'STRIPE_*']`). Model keys and `E2E_USER_*` values are never inherited
    unless an `inheritEnv` name or prefix matches them.
 +- On native Windows, `npm`, `npx`, and `pnpm` are usually `.cmd` scripts,
-+  which the runner cannot spawn without a shell (`spawn npm ENOENT`). Use
-+  `executable: 'node'` with the server's script, or run inside WSL.
++  which the runner cannot spawn without a shell (`spawn npm ENOENT`, or
++  `spawn EINVAL` for `npm.cmd`). Use `executable: 'node'` with the server's
++  script, or run inside WSL.
  - Output is discarded unless `log` names a file under an ignored directory
    such as `.e2e/logs/`; without it a server dying on boot is invisible.
  - A `url` answering before the spawn is `APP_ALREADY_RUNNING`;
 diff --git a/skills/e2e/references/setup.md b/skills/e2e/references/setup.md
-index 2fa06de..8c7b995 100644
+index 2fa06de..5cfb268 100644
 --- a/skills/e2e/references/setup.md
 +++ b/skills/e2e/references/setup.md
-@@ -213,6 +213,9 @@ app: {
+@@ -213,6 +213,10 @@ app: {
    through `env`, or name host variables in `inheritEnv` (`['DATABASE_URL',
    'STRIPE_*']`). Model keys and `E2E_USER_*` values are never inherited
    unless an `inheritEnv` name or prefix matches them.
 +- On native Windows, `npm`, `npx`, and `pnpm` are usually `.cmd` scripts,
-+  which the runner cannot spawn without a shell (`spawn npm ENOENT`). Use
-+  `executable: 'node'` with the server's script, or run inside WSL.
++  which the runner cannot spawn without a shell (`spawn npm ENOENT`, or
++  `spawn EINVAL` for `npm.cmd`). Use `executable: 'node'` with the server's
++  script, or run inside WSL.
  - Output is discarded unless `log` names a file under an ignored directory
    such as `.e2e/logs/`; without it a server dying on boot is invisible.
  - A `url` answering before the spawn is `APP_ALREADY_RUNNING`;

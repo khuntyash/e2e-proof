@@ -25,13 +25,15 @@ const CROP_DELAY_MS = Number(process.env.DEMO_CROP_DELAY_MS ?? 1200);
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 
 const PACKS = {
-  starter: { name: 'Starter pack', credits: 50, priceInr: 99 },
-  seller: { name: 'Seller pack', credits: 200, priceInr: 299 },
+  starter: { name: 'Starter pack', credits: 50, priceInr: 10 },
+  seller: { name: 'Seller pack', credits: 200, priceInr: 20 },
 };
 
 // In-memory state. Restarting the server clears it.
 const labels = new Map(); // id -> { id, name, kind, bytes, orderId }
-const orders = new Map(); // orderId -> { orderId, pack, status, credited }
+// status is what the APP knows (it changes only after a verified redirect).
+// gatewayOutcome is what the FAKE GATEWAY decided. In real life the gateway keeps that on its own side.
+const orders = new Map(); // orderId -> { orderId, pack, status, gatewayOutcome, credited }
 let labelSeq = 0;
 let orderSeq = 0;
 let credits = 0;
@@ -119,7 +121,12 @@ async function handle(req, res) {
       return json(res, 413, { error: 'File is too big. The limit is 2 MB.' });
     }
     await sleep(UPLOAD_DELAY_MS);
-    const name = decodeURIComponent(String(req.headers['x-file-name'] ?? 'label'));
+    let name;
+    try {
+      name = decodeURIComponent(String(req.headers['x-file-name'] ?? 'label'));
+    } catch {
+      return json(res, 400, { error: 'The file name is not valid.' });
+    }
     if (bytes.length === 0) return json(res, 400, { error: 'The file is empty.' });
     const kind = detectKind(bytes);
     if (!kind) return json(res, 415, { error: 'Unsupported file type. Please upload a PDF, PNG or JPG label.' });
@@ -166,11 +173,17 @@ async function handle(req, res) {
   if (req.method === 'GET' && path === '/api/balance') return json(res, 200, { credits });
 
   if (req.method === 'POST' && path === '/api/orders') {
-    const body = JSON.parse((await readBody(req, 10_000)).toString() || '{}');
-    const pack = PACKS[body.pack];
-    if (!pack) return json(res, 400, { error: 'Unknown pack.' });
+    let body;
+    try {
+      body = JSON.parse((await readBody(req, 10_000)).toString() || '{}');
+    } catch {
+      return json(res, 400, { error: 'The request is not valid JSON.' });
+    }
+    const packId = body?.pack;
+    // Object.hasOwn, not PACKS[packId]: a name like "toString" or "__proto__" must not count as a pack.
+    if (typeof packId !== 'string' || !Object.hasOwn(PACKS, packId)) return json(res, 400, { error: 'Unknown pack.' });
     const orderId = `DEMO-${String(++orderSeq).padStart(4, '0')}`;
-    orders.set(orderId, { orderId, pack: body.pack, status: 'pending', credited: false });
+    orders.set(orderId, { orderId, pack: packId, status: 'pending', gatewayOutcome: null, credited: false });
     return json(res, 201, { orderId, redirect: `/sandbox/pay?order=${orderId}` });
   }
 
@@ -180,12 +193,19 @@ async function handle(req, res) {
     return json(res, 200, { orderId: order.orderId, ...PACKS[order.pack] });
   }
 
-  // The fake gateway: it decides the outcome and sends the browser back with a signed URL.
+  // The fake gateway: it decides the outcome ONCE per order and sends the browser back with a signed URL.
+  // In real life this part runs at the payment company, and only they and the app know the secret.
   if (req.method === 'POST' && path === '/sandbox/pay/complete') {
     const form = new URLSearchParams((await readBody(req, 10_000)).toString());
     const orderId = form.get('order') ?? '';
     const status = form.get('outcome') === 'success' ? 'success' : 'failed';
-    if (!orders.has(orderId)) return send(res, 404, 'Unknown order', { 'content-type': 'text/plain' });
+    const order = orders.get(orderId);
+    if (!order) return send(res, 404, 'Unknown order.', { 'content-type': 'text/plain; charset=utf-8' });
+    if (order.gatewayOutcome !== null) {
+      // One outcome per order. Without this, the gateway would sign "success" after a "failed".
+      return send(res, 409, 'This order is already closed. Start a new order.', { 'content-type': 'text/plain; charset=utf-8' });
+    }
+    order.gatewayOutcome = status;
     const back = `/pricing/return?order=${encodeURIComponent(orderId)}&status=${status}&sig=${sign(orderId, status)}`;
     await sleep(300);
     return send(res, 303, '', { location: back });
@@ -196,15 +216,18 @@ async function handle(req, res) {
     const status = url.searchParams.get('status') ?? '';
     const sig = url.searchParams.get('sig') ?? '';
     const order = orders.get(orderId);
+    // The app does not look at gatewayOutcome here. Like a real app, it trusts only the signed link.
     if (!order || !['success', 'failed'].includes(status) || !signatureIsValid(orderId, status, sig)) {
       return json(res, 400, { ok: false, error: 'This payment link is not valid. No credits were added.' });
     }
-    order.status = status;
-    if (status === 'success' && !order.credited) {
+    if (order.status === 'pending') order.status = status; // the first verified result is final
+    let added = 0;
+    if (order.status === 'success' && !order.credited) {
       order.credited = true; // only once, even if the user reloads the page
-      credits += PACKS[order.pack].credits;
+      added = PACKS[order.pack].credits;
+      credits += added;
     }
-    return json(res, 200, { ok: true, orderId, status, added: status === 'success' ? PACKS[order.pack].credits : 0, credits });
+    return json(res, 200, { ok: true, orderId, status: order.status, added, credits });
   }
 
   return send(res, 404, 'Not found', { 'content-type': 'text/plain' });
