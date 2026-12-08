@@ -226,4 +226,4 @@ PR_DRAFT/               a small docs change for e2e-inc/e2e (not pushed)
 - The prices (₹10 and ₹20) are made up for the demo.
 - `DEMO_SECRET` is in the source on purpose. A real app reads it from a secret store.
 - I could not run the agent tests, because I did not use an API key.
-- There is no license file yet. I will add one before I make the repo public.
+- License: MIT (see [LICENSE](LICENSE)).
