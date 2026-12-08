@@ -1,0 +1,31 @@
+
+> e2e-proof-label-cropper@0.1.0 test:e2e
+> node scripts/e2e.mjs run
+
+
+ RUN  e2e v0.26.1 <project>
+      run <run-id> · targets: web
+      model gateway/openai/gpt-6-luna-fast
+
+ ✓ target "web" command at http://127.0.0.1:55146/ ready 127ms
+   ↓  web  tests/agent.e2e.ts > agent buys the Starter pack and pays successfully [set AI_GATEWAY_API_KEY to run agent tests]
+   ↓  web  tests/agent.e2e.ts > agent checks the crop result page [set AI_GATEWAY_API_KEY to run agent tests]
+ ↓  web  tests/agent.e2e.ts (2 tests | 2 skipped)
+   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox success -> credits are added 1.36s
+   ✓  web  tests/payments.e2e.ts > buy credits -> sandbox failure -> clear failure message, no credits 791ms
+   ✓  web  tests/upload-crop.e2e.ts > upload a PDF label, see the 4x6 crop, download it 2.77s
+   ✓  web  tests/payments.e2e.ts > a tampered redirect (failed -> success) is rejected 845ms
+   ✓  web  tests/payments.e2e.ts > a made-up signature is rejected 147ms
+ ✓  web  tests/payments.e2e.ts (4 tests) 3.14s
+   ✓  web  tests/upload-crop.e2e.ts > upload a PNG photo of a label and see both previews 2.10s
+   ✓  web  tests/upload-crop.e2e.ts > a text file is rejected with a clear error 778ms
+   ✓  web  tests/upload-crop.e2e.ts > a renamed file is still rejected (the server checks the bytes, not the name) 798ms
+   ✓  web  tests/upload-crop.e2e.ts > clicking upload with no file asks for a file 277ms
+   ✓  web  tests/upload-crop.e2e.ts > an unknown label id shows "not found" 154ms
+ ✓  web  tests/upload-crop.e2e.ts (6 tests) 6.88s
+
+ Test Files  2 passed | 1 skipped (3)
+      Tests  10 passed | 2 skipped (12)
+   Start at  20:28:16
+   Duration  7.93s (startup 127ms)
+

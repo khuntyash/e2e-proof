@@ -1,0 +1,26 @@
+{
+  "name": "e2e-proof-label-cropper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tiny demo label-cropping app with an end-to-end test suite written for the e2e test runner. All data is made up.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.mjs",
+    "fixtures": "node scripts/make-fixtures.mjs",
+    "test:e2e": "node scripts/e2e.mjs run",
+    "e2e": "node scripts/e2e.mjs",
+    "doctor": "node scripts/e2e.mjs doctor",
+    "typecheck": "tsc -p ."
+  },
+  "engines": {
+    "node": "^22.22.3 || >=24.8.0"
+  },
+  "devDependencies": {
+    "@e2e-dev/web": "0.17.2",
+    "@types/node": "^24.19.4",
+    "ai": "7.1.1",
+    "e2e": "0.26.1",
+    "typescript": "^5.9.3"
+  }
+}

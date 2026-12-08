@@ -1,0 +1,45 @@
+diff --git a/docs/reference/config.mdx b/docs/reference/config.mdx
+index 0b1efff..5d93bfb 100644
+--- a/docs/reference/config.mdx
++++ b/docs/reference/config.mdx
+@@ -784,6 +784,12 @@ command: {
+ | `reuseExisting` | `true` | `false` |
+ 
+ - `executable` is resolved with `PATH` and never shell-interpreted.
++  On native Windows, that usually rules out `npm`, `npx`, and `pnpm`: Node.js
++  installs them as `.cmd` scripts, which start only through a shell.
++  `executable: 'npm'` fails with `spawn npm ENOENT`, and `'npm.cmd'` with
++  `spawn EINVAL`. Start the server with `node` and its script, such as
++  `executable: 'node', args: ['server.mjs']`, or run inside WSL as the
++  [quickstart](/quickstart) suggests.
+ - `args` pass verbatim. `{port}` in `args` and `env` values expands to the
+   port of `url`.
+ - `cwd` resolves from the project root.
+diff --git a/plugins/e2e/skills/e2e/references/setup.md b/plugins/e2e/skills/e2e/references/setup.md
+index 2fa06de..8c7b995 100644
+--- a/plugins/e2e/skills/e2e/references/setup.md
++++ b/plugins/e2e/skills/e2e/references/setup.md
+@@ -213,6 +213,9 @@ app: {
+   through `env`, or name host variables in `inheritEnv` (`['DATABASE_URL',
+   'STRIPE_*']`). Model keys and `E2E_USER_*` values are never inherited
+   unless an `inheritEnv` name or prefix matches them.
++- On native Windows, `npm`, `npx`, and `pnpm` are usually `.cmd` scripts,
++  which the runner cannot spawn without a shell (`spawn npm ENOENT`). Use
++  `executable: 'node'` with the server's script, or run inside WSL.
+ - Output is discarded unless `log` names a file under an ignored directory
+   such as `.e2e/logs/`; without it a server dying on boot is invisible.
+ - A `url` answering before the spawn is `APP_ALREADY_RUNNING`;
+diff --git a/skills/e2e/references/setup.md b/skills/e2e/references/setup.md
+index 2fa06de..8c7b995 100644
+--- a/skills/e2e/references/setup.md
++++ b/skills/e2e/references/setup.md
+@@ -213,6 +213,9 @@ app: {
+   through `env`, or name host variables in `inheritEnv` (`['DATABASE_URL',
+   'STRIPE_*']`). Model keys and `E2E_USER_*` values are never inherited
+   unless an `inheritEnv` name or prefix matches them.
++- On native Windows, `npm`, `npx`, and `pnpm` are usually `.cmd` scripts,
++  which the runner cannot spawn without a shell (`spawn npm ENOENT`). Use
++  `executable: 'node'` with the server's script, or run inside WSL.
+ - Output is discarded unless `log` names a file under an ignored directory
+   such as `.e2e/logs/`; without it a server dying on boot is invisible.
+ - A `url` answering before the spawn is `APP_ALREADY_RUNNING`;

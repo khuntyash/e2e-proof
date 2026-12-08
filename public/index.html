@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload a label - Demo Label Cropper</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main>
+    <p class="banner">Demo app. All data is made up. Do not upload real labels.</p>
+    <h1>Crop a shipping label</h1>
+    <p>Upload the label PDF or photo from your marketplace. We cut it to a 4x6 inch thermal-printer label.</p>
+
+    <form id="upload-form" novalidate>
+      <label for="label-file">Shipping label file</label>
+      <input id="label-file" name="label-file" type="file" accept=".pdf,.png,.jpg,.jpeg">
+      <p><small>PDF, PNG or JPG. Max 2 MB.</small></p>
+      <button type="submit">Upload label</button>
+    </form>
+
+    <div id="uploading" class="spinner" hidden>Uploading your label…</div>
+    <p id="upload-error" role="alert"></p>
+  </main>
+  <script type="module" src="/upload.js"></script>
+</body>
+</html>

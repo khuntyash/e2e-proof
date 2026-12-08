@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing - Demo Label Cropper</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main>
+    <p class="banner">Demo app. Payments go to a fake local sandbox page. No real money.</p>
+    <h1>Buy credits</h1>
+    <p>One credit crops one label.</p>
+    <div class="packs">
+      <article class="card" aria-labelledby="starter-title">
+        <h2 id="starter-title">Starter pack</h2>
+        <p>50 credits for ₹99 (demo price)</p>
+        <button type="button" data-pack="starter">Buy credits</button>
+      </article>
+      <article class="card" aria-labelledby="seller-title">
+        <h2 id="seller-title">Seller pack</h2>
+        <p>200 credits for ₹299 (demo price)</p>
+        <button type="button" data-pack="seller">Buy credits</button>
+      </article>
+    </div>
+    <div id="redirecting" class="spinner" hidden>Taking you to the payment page…</div>
+    <p id="pricing-error" role="alert"></p>
+  </main>
+  <script type="module" src="/pricing.js"></script>
+</body>
+</html>

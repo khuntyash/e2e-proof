@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sandbox payment - FAKE GATEWAY</title>
+  <link rel="stylesheet" href="/app.css">
+  <style>body { background: #eef2ff; } main { max-width: 480px; }</style>
+</head>
+<body>
+  <main>
+    <p class="banner">This is a FAKE local sandbox payment page for the demo. It is not a real payment gateway.</p>
+    <h1>Sandbox payment</h1>
+    <div class="card">
+      <p id="order-line">Loading order…</p>
+      <form method="post" action="/sandbox/pay/complete">
+        <input type="hidden" name="order" id="order-field">
+        <button type="submit" name="outcome" value="success">Pay now (simulate success)</button>
+        <button type="submit" name="outcome" value="failed" class="secondary">Simulate failed payment</button>
+      </form>
+    </div>
+  </main>
+  <script type="module" src="/sandbox.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crop result - Demo Label Cropper</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main>
+    <p class="banner">Demo app. All data is made up.</p>
+    <h1>Crop to 4x6 label</h1>
+
+    <div id="cropping" class="spinner">Cropping your label…</div>
+    <p id="crop-error" role="alert"></p>
+
+    <section id="result" class="card" aria-labelledby="result-title" hidden>
+      <h2 id="result-title">Your 4x6 label is ready</h2>
+      <dl>
+        <dt>File</dt><dd id="file-name"></dd>
+        <dt>Type</dt><dd id="file-kind"></dd>
+        <dt>Order</dt><dd id="order-id"></dd>
+        <dt>Output size</dt><dd id="output-size"></dd>
+      </dl>
+      <div class="previews">
+        <figure>
+          <figcaption>Original</figcaption>
+          <div id="original"></div>
+        </figure>
+        <figure>
+          <figcaption>4x6 crop</figcaption>
+          <canvas id="crop-preview" width="200" height="300" role="img" aria-label="4x6 crop preview"></canvas>
+        </figure>
+      </div>
+      <p><a id="download" class="button" download>Download 4x6 label</a></p>
+      <p><a href="/">Crop another label</a></p>
+    </section>
+  </main>
+  <script type="module" src="/crop.js"></script>
+</body>
+</html>
