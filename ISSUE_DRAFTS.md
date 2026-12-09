@@ -3,7 +3,9 @@
 I only wrote up problems I reproduced myself.
 
 - **Draft 1 is filed:** [e2e-inc/e2e#2813](https://github.com/e2e-inc/e2e/issues/2813) (shorter text).
-- **Draft 2 is not filed yet.** It needs one more check in a plain terminal first.
+  The docs note for it was merged: [e2e-inc/e2e#2814](https://github.com/e2e-inc/e2e/pull/2814).
+- **Draft 2 is dropped (not a bug).** On 9 Dec 2026 the `REPRO_SANDBOX=on` run passed in a plain PowerShell
+  window. The crash only happened when the run was started from inside Claude Code's own process.
 
 Before filing:
 
@@ -11,7 +13,6 @@ Before filing:
   repo after it is published (see `repro/windows/`). Replace `<repro link>` below.
 - Search the issues again for `ENOENT`, `npm.cmd`, `EINVAL`, `Target crashed`, `chromiumSandbox`.
 - Rewrite in your own words and keep it short. The maintainers say long AI-written text may be ignored.
-- Draft 2 needs one more check in a plain terminal first (see its note).
 
 Environment for both: Windows 10 Pro 10.0.19045, Node.js 24.18.0, npm (from the Node.js installer),
 e2e 0.26.1, @e2e-dev/web 0.17.2 (playwright-core 1.65.1), Git Bash and PowerShell.
@@ -87,7 +88,10 @@ spawn EINVAL
 
 ---
 
-## Draft 2: Windows: every web test fails with `Target crashed` when `chromiumSandbox` is on, with no hint
+## Draft 2 (dropped, kept for the record): Windows: every web test fails with `Target crashed` when `chromiumSandbox` is on
+
+> **Result of the check (9 Dec 2026): not filed.** In a plain PowerShell window the sandbox-on run passed
+> (1 test, 1 passed). The crash came from the parent process, not from e2e.
 
 **Labels (suggested):** bug, windows, web
 
